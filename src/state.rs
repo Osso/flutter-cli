@@ -48,6 +48,15 @@ impl State {
     }
 }
 
+fn state_file_path(project_dir: &Path) -> PathBuf {
+    let mut hasher = Sha256::new();
+    hasher.update(project_dir.to_string_lossy().as_bytes());
+    let hash = hasher.finalize();
+    let hex = format!("{:x}", hash);
+    let short = &hex[..16];
+    PathBuf::from(STATE_DIR).join(format!("{short}.json"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,13 +129,4 @@ mod tests {
 
         assert!(state.is_pid_alive());
     }
-}
-
-fn state_file_path(project_dir: &Path) -> PathBuf {
-    let mut hasher = Sha256::new();
-    hasher.update(project_dir.to_string_lossy().as_bytes());
-    let hash = hasher.finalize();
-    let hex = format!("{:x}", hash);
-    let short = &hex[..16];
-    PathBuf::from(STATE_DIR).join(format!("{short}.json"))
 }
